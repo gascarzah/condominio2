@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Condominio {
+  id           Int        @id @default(autoincrement())
+  nombre       String
+  direccion    String
+  telefono     String
+  email        String
+  numEdificios Int
+  edificios    Edificio[]
+}
+
+model Edificio {
+  id             Int        @id @default(autoincrement())
+  nombreEdificio String
+  numPisos       Int
+  condominioId   Int
+  condominio     Condominio @relation(fields: [condominioId], references: [id])
+  unidades       Unidad[]
+}
+
+model Unidad {
+  id              Int          @id @default(autoincrement())
+  numero          String
+  numHabitaciones Int
+  areaM2          Float
+  estado          String
+  edificioId      Int
+  propietarioId   Int?
+  incidentes      Incidente[]
+  pagos           Pago[]
+  residentes      Residente[]
+  edificio        Edificio     @relation(fields: [edificioId], references: [id])
+  propietario     Propietario? @relation(fields: [propietarioId], references: [id])
+}
+
+model Propietario {
+  id        Int        @id @default(autoincrement())
+  nombre    String
+  telefono  String
+  email     String
+  cocheras  Cochera[]
+  unidades  Unidad[]
+  vehiculos Vehiculo[]
+}
+
+model Residente {
+  id            Int      @id @default(autoincrement())
+  nombre        String
+  telefono      String
+  email         String
+  tipoResidente String
+  unidadId      Int
+  cocheraId     Int?
+  cochera       Cochera? @relation(fields: [cocheraId], references: [id])
+  unidad        Unidad   @relation(fields: [unidadId], references: [id])
+}
+
+model Pago {
+  id        Int      @id @default(autoincrement())
+  fechaPago DateTime
+  monto     Float
+  estado    String
+  unidadId  Int
+  unidad    Unidad   @relation(fields: [unidadId], references: [id])
+}
+
+model Servicio {
+  id             Int    @id @default(autoincrement())
+  nombreServicio String
+  descripcion    String
+  costo          Float
+  frecuencia     String
+}
+
+model Incidente {
+  id           Int      @id @default(autoincrement())
+  descripcion  String
+  fechaReporte DateTime
+  estado       String
+  unidadId     Int
+  unidad       Unidad   @relation(fields: [unidadId], references: [id])
+}
+
+model Cochera {
+  id               Int         @id @default(autoincrement())
+  numero           String
+  propietarioId    Int
+  estado           String
+  fechaAlquiler    DateTime?
+  fechaFinAlquiler DateTime?
+  propietario      Propietario @relation(fields: [propietarioId], references: [id])
+  inquilinos       Residente[]
+  vehiculos        Vehiculo[]
+}
+
+model Vehiculo {
+  id            Int         @id @default(autoincrement())
+  marca         String
+  modelo        String
+  color         String
+  placa         String      @unique
+  propietarioId Int
+  cocheraId     Int?
+  cochera       Cochera?    @relation(fields: [cocheraId], references: [id])
+  propietario   Propietario @relation(fields: [propietarioId], references: [id])
+}

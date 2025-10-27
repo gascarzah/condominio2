@@ -13,7 +13,7 @@ async function bootstrap() {
     })
   )
   app.enableCors({
-    origin: 'http://localhost:4000', // Puedes poner una URL específica o '*' para permitir todos los orígenes
+    origin: 'http://localhost:3000', // Frontend ejecutándose en puerto 3000
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // Métodos permitidos
     allowedHeaders: 'Content-Type, Accept', // Cabeceras permitidas
   });
